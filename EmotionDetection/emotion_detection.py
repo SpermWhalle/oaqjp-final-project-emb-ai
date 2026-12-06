@@ -8,9 +8,24 @@ HEADERS = {"grpc-metadata-mm-model-id": "emotion_aggregated-workflow_lang_en_sto
 
 
 def emotion_detector(text_to_analyze):
-    """Return the score of each emotion and the dominant emotion for the given text."""
+    """Return the score of each emotion and the dominant emotion for the given text.
+
+    When the service answers with status code 400 (for example for a blank text),
+    every value of the returned dictionary is None.
+    """
     payload = {"raw_document": {"text": text_to_analyze}}
     response = requests.post(URL, json=payload, headers=HEADERS, timeout=30)
+
+    # Blank or invalid input: the service answers with status code 400
+    if response.status_code == 400:
+        return {
+            "anger": None,
+            "disgust": None,
+            "fear": None,
+            "joy": None,
+            "sadness": None,
+            "dominant_emotion": None,
+        }
 
     # Convert the response text into a dictionary and read the emotion scores
     formatted_response = json.loads(response.text)

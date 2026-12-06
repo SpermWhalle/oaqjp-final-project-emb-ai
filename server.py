@@ -8,8 +8,12 @@ app = Flask("Emotion Detector")
 @app.route("/emotionDetector")
 def emotion_detection():
     """Analyse the text sent by the user and return the emotion scores."""
-    text_to_analyze = request.args.get("textToAnalyze")
+    text_to_analyze = request.args.get("textToAnalyze", "")
     result = emotion_detector(text_to_analyze)
+
+    # A blank or invalid text gives a dominant emotion of None
+    if result["dominant_emotion"] is None:
+        return "Invalid text! Please try again!"
 
     return (
         f"For the given statement, the system response is 'anger': {result['anger']}, "
